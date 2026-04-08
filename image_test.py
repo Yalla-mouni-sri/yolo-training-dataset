@@ -2,11 +2,16 @@ import cv2
 import os
 from ultralytics import YOLO
 
+# Build the correct model path relative to this script
+model_path = os.path.join(os.path.dirname(__file__), "runs", "detect", "train3", "weights", "best.pt")
+if not os.path.exists(model_path):
+    raise FileNotFoundError(f"Model file not found: {model_path}")
+
 # Load model
-model = YOLO("/yolo-training-dataset/runs/detect/train3/weights/best.pt")
+model = YOLO(model_path)
 
 def analyze_safety(detected_classes):
-    items = ["helmet", "vest", "golves"]
+    items = ["helmet", "vest", "gloves"]
     found = [item for item in items if item in detected_classes]
     missing = [item for item in items if item not in detected_classes]
     
@@ -51,3 +56,5 @@ else:
         cap.release()
         print("\n--- Video Analysis Result ---")
         print(analyze_safety(list(all_detected_items)))
+    else:
+        print(f"Error: Unsupported file type '{ext}'. Provide an image (.jpg/.jpeg/.png/.bmp) or video (.mp4/.avi/.mov).")
